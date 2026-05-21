@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { KnBottomSheetService } from "kalina";
+import { KnBottomSheetService } from "kalina-ui";
 
 import { BottomSheetViaServiceComponent } from "./bottom-sheet-via-service.component";
 

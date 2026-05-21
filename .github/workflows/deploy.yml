@@ -1,0 +1,58 @@
+name: Deploy Kalina UI + Demo
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # ====================== Сборка библиотеки ======================
+      - name: Build kalina-ui
+        run: npx ng build kalina-ui --configuration production
+
+      - name: Pack kalina-ui
+        id: pack
+        run: |
+          cd dist/kalina-ui
+          npm pack --pack-destination ../../../
+          echo "TGZ_NAME=$(ls ../kalina-ui-*.tgz | head -n1)" >> $GITHUB_ENV
+
+      # ====================== Подготовка и сборка демо ======================
+      - name: Update kalina-demo dependency
+        run: |
+          jq '.dependencies["kalina-ui"] = "file:../${{ env.TGZ_NAME }}"' \
+            kalina-demo/package.json > kalina-demo/package.json.tmp && \
+          mv kalina-demo/package.json.tmp kalina-demo/package.json
+
+      - name: Install demo dependencies
+        run: cd kalina-demo && npm install
+
+      - name: Build kalina-demo
+        run: npx ng build kalina-demo --configuration production --base-href /
+
+      # ====================== Деплой на GitHub Pages (в корень) ======================
+      - name: Deploy to maxonbigbon.github.io
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: dist/kalina-demo/browser     # ← самый частый путь в Angular 17+
+          branch: gh-pages
+          # target-folder не указываем — будет в корне
+          clean: true

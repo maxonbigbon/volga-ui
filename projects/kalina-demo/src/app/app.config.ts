@@ -1,6 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { KN_BOTTOM_SHEET_DEFAULT_CONFIG } from 'kalina';
+
+import { KN_BOTTOM_SHEET_DEFAULT_CONFIG } from 'kalina-ui';
 
 import { routes } from './app.routes';
 

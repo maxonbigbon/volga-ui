@@ -21,7 +21,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "kalina": {
+    "kalina-ui": {
       "projectType": "library",
       "root": "projects/kalina",
       "sourceRoot": "projects/kalina/src",

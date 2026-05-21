@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewChild } from '@angular/core';
-import { KnBottomSheetComponent } from 'kalina';
+import { KnBottomSheetComponent } from 'kalina-ui';
 
 @Component({
   selector: 'kn-bottom-sheet-inline-host-container',

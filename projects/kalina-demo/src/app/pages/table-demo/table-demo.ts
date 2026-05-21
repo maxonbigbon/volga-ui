@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { KnColDef, type KnDefaultColDef, KnTableComponent, type KnRow } from 'kalina';
+import { KnColDef, type KnDefaultColDef, KnTableComponent, type KnRow } from 'kalina-ui';
 
 @Component({
   selector: 'kn-table-demo-page',

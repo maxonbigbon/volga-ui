@@ -1,6 +1,6 @@
 import { Component, computed, effect, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { setKnTheme, type KnThemeMode } from 'kalina';
+import { setKnTheme, type KnThemeMode } from 'kalina-ui';
 
 @Component({
   selector: 'kn-root',
