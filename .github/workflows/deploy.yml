@@ -28,7 +28,7 @@ jobs:
           node-version: 20
           cache: 'npm'
 
-      - name: Install dependencies
+      - name: Install root dependencies
         run: npm ci
 
       # ====================== Сборка библиотеки ======================
@@ -37,26 +37,49 @@ jobs:
 
       - name: Pack kalina-ui
         run: |
+          echo "📦 Starting pack..."
+          ls -la dist/kalina-ui || echo "❌ dist/kalina-ui folder not found!"
+          
           cd dist/kalina-ui
           npm pack --pack-destination ../../../
-          TGZ_NAME=$(ls ../kalina-ui-*.tgz | head -n1)
+          
+          echo "📋 Files after pack:"
+          ls -la ../../ | grep kalina-ui
+          
+          TGZ_NAME=$(ls -1 ../../kalina-ui-*.tgz | head -n1)
           echo "TGZ_NAME=$TGZ_NAME" >> $GITHUB_ENV
+          echo "✅ Packed successfully: $TGZ_NAME"
 
-      # ====================== Сборка демо ======================
-      - name: Update dependency in kalina-demo
+      # ====================== Обновление зависимости в демо ======================
+      - name: Update kalina-demo dependency
         run: |
-          jq --arg tgz "../${{ env.TGZ_NAME }}" \
+          echo "🔍 TGZ_NAME = ${{ env.TGZ_NAME }}"
+          
+          if [ -z "${{ env.TGZ_NAME }}" ]; then
+            echo "❌ ERROR: TGZ_NAME is empty!"
+            ls -la ..
+            exit 1
+          fi
+
+          TGZ_PATH="../${{ env.TGZ_NAME }}"
+          
+          echo "🔄 Updating projects/kalina-demo/package.json..."
+          
+          jq --arg tgz "$TGZ_PATH" \
              '.dependencies["kalina-ui"] = $tgz' \
              projects/kalina-demo/package.json > projects/kalina-demo/package.json.tmp && \
           mv projects/kalina-demo/package.json.tmp projects/kalina-demo/package.json
 
+          echo "✅ Dependency updated to: $TGZ_PATH"
+
+      # ====================== Сборка демо ======================
       - name: Install demo dependencies
         run: cd projects/kalina-demo && npm install
 
       - name: Build kalina-demo
         run: npx ng build kalina-demo --configuration production --base-href /
 
-      # ====================== Деплой на GitHub Pages ======================
+      # ====================== Деплой ======================
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
