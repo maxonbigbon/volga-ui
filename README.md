@@ -1,4 +1,22 @@
-# Kalina UI Kit (Angular)
+# 🌸 Kalina UI
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.0.0-blue?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/status-active-brightgreen?style=for-the-badge" alt="Status">
+</p>
+
+<p align="center">
+  <strong>Современная и элегантная UI-библиотека для ваших веб-проектов</strong>
+</p>
+
+<p align="center">
+  <a href="https://maxonbigbon.github.io/kalina-ui/" target="_blank">
+    <img src="https://img.shields.io/badge/🚀_Live_Demo-Посмотреть_сейчас-7b3ff2?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo">
+  </a>
+</p>
+
+---
 
 Angular UI kit workspace:
 
@@ -27,10 +45,10 @@ ng serve kalina-demo --port 4201
 ### Build library
 
 ```bash
-ng build kalina
+ng build kalina-ui
 ```
 
-Build output: `dist/kalina/` (includes `theme/**/*.scss` as published assets).
+Build output: `dist/kalina-ui/` (includes `theme/**/*.scss` as published assets).
 
 ## Theming
 
