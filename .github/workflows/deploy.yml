@@ -1,5 +1,10 @@
 name: Deploy Kalina UI + Demo
 
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
 on:
   push:
     tags:
@@ -33,14 +38,22 @@ jobs:
         run: |
           cd dist/kalina-ui
           npm pack --pack-destination ../../../
-          echo "TGZ_NAME=$(ls ../kalina-ui-*.tgz | head -n1)" >> $GITHUB_ENV
+          
+          TGZ_NAME=$(ls ../../kalina-ui-*.tgz | head -n1)
+          echo "TGZ_NAME=$TGZ_NAME" >> $GITHUB_ENV
+          echo "✅ Packed: $TGZ_NAME"
 
-      # ====================== Подготовка и сборка демо ======================
+      # ====================== Update Demo ======================
       - name: Update kalina-demo dependency
         run: |
-          jq '.dependencies["kalina-ui"] = "file:../${{ env.TGZ_NAME }}"' \
-            kalina-demo/package.json > kalina-demo/package.json.tmp && \
+          TGZ_PATH="../${{ env.TGZ_NAME }}"
+          
+          jq --arg tgz "$TGZ_PATH" \
+             '.dependencies["kalina-ui"] = $tgz' \
+             kalina-demo/package.json > kalina-demo/package.json.tmp && \
           mv kalina-demo/package.json.tmp kalina-demo/package.json
+
+          echo "✅ Updated kalina-ui dependency to: $TGZ_PATH"
 
       - name: Install demo dependencies
         run: cd kalina-demo && npm install
