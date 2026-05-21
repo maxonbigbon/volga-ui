@@ -77,7 +77,7 @@ jobs:
         run: cd projects/kalina-demo && npm install
 
       - name: Build kalina-demo
-        run: npx ng build kalina-demo --configuration production --base-href /
+        run: npx ng build kalina-demo --configuration production --base-href /kalina-ui/
 
       # ====================== Деплой ======================
       - name: Upload artifact
