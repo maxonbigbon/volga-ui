@@ -1,10 +1,5 @@
 name: Deploy Kalina UI + Demo
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-
 on:
   push:
     tags:
@@ -13,23 +8,22 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
 
-      - name: Install dependencies
+      - name: Install root dependencies
         run: npm ci
 
-      # ====================== Сборка библиотеки ======================
       - name: Build kalina-ui
         run: npx ng build kalina-ui --configuration production
 
@@ -38,34 +32,27 @@ jobs:
         run: |
           cd dist/kalina-ui
           npm pack --pack-destination ../../../
-          
-          TGZ_NAME=$(ls ../../kalina-ui-*.tgz | head -n1)
+          TGZ_NAME=$(ls ../kalina-ui-*.tgz | head -n1)
           echo "TGZ_NAME=$TGZ_NAME" >> $GITHUB_ENV
           echo "✅ Packed: $TGZ_NAME"
 
-      # ====================== Update Demo ======================
       - name: Update kalina-demo dependency
         run: |
           TGZ_PATH="../${{ env.TGZ_NAME }}"
-          
-          jq --arg tgz "$TGZ_PATH" \
-             '.dependencies["kalina-ui"] = $tgz' \
-             kalina-demo/package.json > kalina-demo/package.json.tmp && \
-          mv kalina-demo/package.json.tmp kalina-demo/package.json
-
-          echo "✅ Updated kalina-ui dependency to: $TGZ_PATH"
+          jq --arg tgz "$TGZ_PATH" '.dependencies["kalina-ui"] = $tgz' \
+            projects/kalina-demo/package.json > projects/kalina-demo/package.json.tmp && \
+          mv projects/kalina-demo/package.json.tmp projects/kalina-demo/package.json
+          echo "✅ Dependency updated"
 
       - name: Install demo dependencies
-        run: cd kalina-demo && npm install
+        run: cd projects/kalina-demo && npm install
 
       - name: Build kalina-demo
         run: npx ng build kalina-demo --configuration production --base-href /
 
-      # ====================== Деплой на GitHub Pages (в корень) ======================
-      - name: Deploy to maxonbigbon.github.io
+      - name: Deploy to GitHub Pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: dist/kalina-demo/browser     # ← самый частый путь в Angular 17+
+          folder: dist/kalina-demo/browser
           branch: gh-pages
-          # target-folder не указываем — будет в корне
           clean: true
