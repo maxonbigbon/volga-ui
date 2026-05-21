@@ -31,34 +31,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # ====================== Pack kalina-ui ======================
+      # ====================== Сборка библиотеки ======================
+      - name: Build kalina-ui
+        run: npx ng build kalina-ui --configuration production
+
       - name: Pack kalina-ui
         run: |
           cd dist/kalina-ui
           npm pack --pack-destination ../../../
-          
-          # Более надёжное определение имени файла
-          TGZ_NAME=$(ls -1 ../kalina-ui-*.tgz | head -n1)
+          TGZ_NAME=$(ls ../kalina-ui-*.tgz | head -n1)
           echo "TGZ_NAME=$TGZ_NAME" >> $GITHUB_ENV
-          echo "✅ Packed file: $TGZ_NAME"
 
-      # ====================== Update dependency ======================
-      - name: Update kalina-demo dependency
+      # ====================== Сборка демо ======================
+      - name: Update dependency in kalina-demo
         run: |
-          if [ -z "${{ env.TGZ_NAME }}" ]; then
-            echo "❌ TGZ_NAME is empty!"
-            ls -la ..
-            exit 1
-          fi
-
-          TGZ_PATH="../${{ env.TGZ_NAME }}"
-          
-          jq --arg tgz "$TGZ_PATH" \
+          jq --arg tgz "../${{ env.TGZ_NAME }}" \
              '.dependencies["kalina-ui"] = $tgz' \
              projects/kalina-demo/package.json > projects/kalina-demo/package.json.tmp && \
           mv projects/kalina-demo/package.json.tmp projects/kalina-demo/package.json
 
-          echo "✅ Successfully updated dependency to: $TGZ_PATH"
+      - name: Install demo dependencies
+        run: cd projects/kalina-demo && npm install
+
+      - name: Build kalina-demo
+        run: npx ng build kalina-demo --configuration production --base-href /
 
       # ====================== Деплой на GitHub Pages ======================
       - name: Upload artifact
