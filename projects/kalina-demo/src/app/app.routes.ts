@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { TableDemoPage } from './pages/table-demo/table-demo';
+import { TableContainer } from './pages/table/table-container';
 import { BottomSheetContainer } from './pages/bottom-sheet/bottom-sheet-container.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'table' },
-  { path: 'table', component: TableDemoPage },
+  { path: 'table', component: TableContainer },
   { path: 'bottom-sheet', component: BottomSheetContainer },
 ];

@@ -3,6 +3,11 @@
   gap: var(--kn-space-4);
 }
 
+.page__examples {
+  display: grid;
+  gap: var(--kn-space-4);
+}
+
 .page__header {
   display: grid;
   gap: var(--kn-space-1);
@@ -18,4 +23,3 @@
   margin: 0;
   color: var(--kn-color-text-muted);
 }
-
